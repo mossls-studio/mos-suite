@@ -92,4 +92,4 @@ In EffectCraft, go to **Settings ▸ Scripting & Expressions**, enable **Allow S
 
 ## License
 
-All effects in this suite are open source under **AGPL-3.0-or-later**.
+All effects in this suite are open source under **Apache-2.0**.

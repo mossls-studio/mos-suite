@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 MOSSLS
 
 // Theme.cs — Material Design 3 (M3 Expressive) design tokens for the MOS Suite installer.

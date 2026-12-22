@@ -16,7 +16,7 @@ EffectCraft 的 **11 个效果**，合并成一个套件（v1.5.0），在效果
 | MOS 效果 / MOS Effects | 消散 Dissolve | `mos.dissolve` | 外部助手 Helper | 1.0.0 | <https://github.com/mossls-studio/mos-dissolve> |
 | MOS 模糊 / MOS Blur | 模糊 Blur | `mos.blur` | WASM | 0.1.0 | <https://github.com/mossls-studio/mos-blur> |
 
-开源地址（AGPL-3.0-or-later，各自独立仓库，安装器、合集发布包与双语说明在套件仓库）：
+开源地址（Apache-2.0，各自独立仓库，安装器、合集发布包与双语说明在套件仓库）：
 
 | 仓库 Repository | 内容 Contents |
 | --- | --- |
@@ -109,16 +109,16 @@ MOS-Suite-Setup-1.5.0.exe /S /uninstall
 
 ## 许可
 
-AGPL-3.0-or-later（GNU Affero 通用公共许可证第 3 版或更高版本），见 `LICENSE`。
+Apache-2.0（Apache 许可证第 2 版），见 `LICENSE`。
 
 ---
 
 # MOS Suite (English)
 
-Eleven EffectCraft effects bundled into one suite (`v1.5.0`) across five Effects-panel groups (see tables above). All eleven effects are open-source under **AGPL-3.0-or-later** in their own repositories ([mos-shake](https://github.com/mossls-studio/mos-shake), [mos-shrink](https://github.com/mossls-studio/mos-shrink), [mos-ripple](https://github.com/mossls-studio/mos-ripple), [mos-rain](https://github.com/mossls-studio/mos-rain), [mos-lens](https://github.com/mossls-studio/mos-lens), [mos-shadow](https://github.com/mossls-studio/mos-shadow), [mos-lightmix](https://github.com/mossls-studio/mos-lightmix), [mos-rimlight](https://github.com/mossls-studio/mos-rimlight), [mos-lightsweep](https://github.com/mossls-studio/mos-lightsweep), [mos-dissolve](https://github.com/mossls-studio/mos-dissolve), and [mos-blur](https://github.com/mossls-studio/mos-blur)), while installer sources, unified release bundles, and bilingual manuals live in [mos-suite](https://github.com/mossls-studio/mos-suite).
+Eleven EffectCraft effects bundled into one suite (`v1.5.0`) across five Effects-panel groups (see tables above). All eleven effects are open-source under **Apache-2.0** in their own repositories ([mos-shake](https://github.com/mossls-studio/mos-shake), [mos-shrink](https://github.com/mossls-studio/mos-shrink), [mos-ripple](https://github.com/mossls-studio/mos-ripple), [mos-rain](https://github.com/mossls-studio/mos-rain), [mos-lens](https://github.com/mossls-studio/mos-lens), [mos-shadow](https://github.com/mossls-studio/mos-shadow), [mos-lightmix](https://github.com/mossls-studio/mos-lightmix), [mos-rimlight](https://github.com/mossls-studio/mos-rimlight), [mos-lightsweep](https://github.com/mossls-studio/mos-lightsweep), [mos-dissolve](https://github.com/mossls-studio/mos-dissolve), and [mos-blur](https://github.com/mossls-studio/mos-blur)), while installer sources, unified release bundles, and bilingual manuals live in [mos-suite](https://github.com/mossls-studio/mos-suite).
 
 The five WASM plug-ins ship in four `names × parameters` combinations (`zh-zh`, `zh-en`, `en-zh`, `en-en`; Warp ships a single Chinese manifest). The six native External Effect Helpers (`mos_rain`, `mos_lens`, `mos_lightmix`, `mos_rimlight`, `mos_lightsweep`, `mos_dissolve`) read `namesResolved` / `paramsResolved` from `%APPDATA%\EffectCraft\mos-suite.json` (`schema: 2`) to localize effect names and parameter controls independently.
 
 Build everything from the workspace root with `powershell -ExecutionPolicy Bypass -File suite\build.ps1`, or repackage only the installer and unified release ZIP (`MOS-Suite-1.5.0.zip`) with `suite\installer\build.ps1`. The Material Design 3 Expressive step-by-step installer embeds all binaries cleanly, supports instant in-app `中文 / EN` UI switching, and the release ZIP additionally includes a ready-to-copy `manual/` folder + bilingual guides for users who prefer manual installation without running `.exe`.
 
-Silent install/uninstall: `/S /names=en /params=zh /dir="..."` and `/S /uninstall` (log at `%TEMP%\mos-suite-setup.log`). Distributed under **AGPL-3.0-or-later**; see `LICENSE`.
+Silent install/uninstall: `/S /names=en /params=zh /dir="..."` and `/S /uninstall` (log at `%TEMP%\mos-suite-setup.log`). Distributed under **Apache-2.0**; see `LICENSE`.
