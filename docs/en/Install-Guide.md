@@ -1,95 +1,126 @@
-# MOS Suite v1.5.0 · Installation & User Guide
+# MOS Suite v2.0.0 · Installation & User Guide
 
-Built for **EffectCraft**. The suite ships **11 effects** organized into five Effects-panel groups:
+Built for **EffectCraft**. Version 2.0.0 is a major expansion from 11 to **39 open-source effects** (34 Rust external helpers + 5 WASM plug-ins) organized into **8 clean groups**.
 
-| Group | Effect | Effect ID | Type | Version |
-| --- | --- | --- | --- | --- |
-| MOS Deform | mos_shake | `mos.shake` | WASM | 1.2.0 |
-| MOS Deform | mos_收缩 (Warp) | `mos.ae.warp` | WASM | 1.3.0 |
-| MOS Liquid | mos_ripple | `mos.ripple` | WASM | 1.1.0 |
-| MOS Liquid | mos_rain (custom layer maps) | `mos.rain` | Helper | 5.0.0 |
-| MOS Liquid | mos_lens (6 shapes + custom layer) | `mos.lens` | Helper | 2.0.0 |
-| MOS VFX | mos_shadow | `mos.shadow` | WASM | 0.6.2 |
-| MOS VFX | mos_lightmix | `mos.lightwrap` | Helper | 1.5.0 |
-| MOS VFX | mos_rimlight (2D offset rim light) | `mos.rimlight` | Helper | 1.0.0 |
-| MOS Effects | mos_lightsweep (sweep + contour & glow) | `mos.lightsweep` | Helper | 1.2.0 |
-| MOS Effects | mos_dissolve (particle & pixel dissolve) | `mos.dissolve` | Helper | 1.0.0 |
-| MOS Blur | mos_blur | `mos.blur` | WASM | 0.1.0 |
+## What's New in v2.0.0
 
-Default install folder: `%APPDATA%\EffectCraft` (`C:\Users\<you>\AppData\Roaming\EffectCraft`).
+- **Streamlined Groups**: Removed `MOS Effects` and `MOS Liquid`; moved `mos_lightsweep` to `MOS Light`, `mos_dissolve` to `MOS 3D`, and `mos_rain` / `mos_lens` / `mos_ripple` into `MOS Deform`
+- **Merged Light Factory**: Unique features from `mos_opticalflares` are now merged into `mos_lightfactory` (v1.1.0); legacy `mos_opticalflares` binaries are automatically retired into `helpers_disabled/`
+- **Interactive Custom UI**: `mos_particular` (size/opacity curves & gradient ramp), `mos_looks`, and `mos_colorista` (3-way HSV color wheels & palette swatches) feature interactive canvas UIs with `↗` standalone pop-out windows (requires **EffectCraft-m**; official 0.27.0 falls back to standard controls), plus companion panel `mos_looks_editor.jsx`
+- **AI Auto-Depth**: `mos_relight` (v1.1.0) and `mos_zblur` now support **Depth Anything V2 Small** (Apache-2.0), downloadable online during setup or manually anytime
 
-> **Security Note**: This is an independent open-source project without a paid commercial code-signing certificate, so Windows SmartScreen or some antivirus engines may show false-positive warnings on the `.exe` installer. If you prefer not to run the `.exe`, **you can skip it completely and use the ready-to-copy `manual\` folder** (Option 2 below).
+## Complete Effect Lineup (39 Effects / 8 Groups)
 
----
-
-## Option 1 — Step-by-step Graphical Installer (Recommended)
-
-Run `MOS-Suite-Setup-1.5.0.exe` and follow the 4 steps in the left navigation rail:
-
-1. **Welcome**: Overview of the suite and current install status (switch installer UI between 中文 / EN anytime at the bottom-left).
-2. **Language**:
-   - **Effect names** (`System` / `English`): Controls group and effect names in the Effects panel.
-   - **Parameter language** (`System` / `中文` / `English`): Controls parameter labels and dropdowns inside effect controls.
-3. **Effects**: Toggle individual effect cards on or off (Select all / Clear supported).
-4. **Location**: Confirm `%APPDATA%\EffectCraft` (or pick a custom folder), review the summary, and press **Install**.
-5. Restart EffectCraft to load all effects.
-
----
-
-## Option 2 — Manual Installation (No Installer `.exe` Needed)
-
-Everything is pre-organized inside the `manual\` folder of the release archive.
-
-### 1. Quit EffectCraft
-
-Quit EffectCraft completely and end any running `effectcraft-helper-mos-*.exe` processes.
-
-### 2. Copy files to `%APPDATA%\EffectCraft`
-
-`manual\plug-ins\` contains all 5 WASM effects in four `<names>-<params>` language pairs: `zh-zh`, `zh-en`, `en-zh`, `en-en`. Pick the pair you want and copy:
-
-| Destination (inside `%APPDATA%\EffectCraft\`) | Source (inside `manual\`) |
-| --- | --- |
-| `Plug-ins\mos_shake.wasm` | `plug-ins\<pair>\mos_shake.wasm` |
-| `Plug-ins\ae_warp.wasm` | `plug-ins\<pair>\ae_warp.wasm` |
-| `Plug-ins\mos_ripple.wasm` | `plug-ins\<pair>\mos_ripple.wasm` |
-| `Plug-ins\mos_shadow.wasm` | `plug-ins\<pair>\mos_shadow.wasm` |
-| `Plug-ins\mos_blur.wasm` | `plug-ins\<pair>\mos_blur.wasm` |
-| `helpers\effectcraft-helper-mos-rain.exe` | `helpers\effectcraft-helper-mos-rain.exe` |
-| `helpers\effectcraft-helper-mos-lens.exe` | `helpers\effectcraft-helper-mos-lens.exe` |
-| `helpers\effectcraft-helper-mos-lightmix.exe` | `helpers\effectcraft-helper-mos-lightmix.exe` |
-| `helpers\effectcraft-helper-mos-rimlight.exe` | `helpers\effectcraft-helper-mos-rimlight.exe` |
-| `helpers\effectcraft-helper-mos-lightsweep.exe` | `helpers\effectcraft-helper-mos-lightsweep.exe` |
-| `helpers\effectcraft-helper-mos-dissolve.exe` | `helpers\effectcraft-helper-mos-dissolve.exe` |
-| `Scripts\Startup\mos-load-helpers.jsx` | `Scripts\Startup\mos-load-helpers.jsx` |
-
-> - When upgrading from an older version, remove any legacy `Plug-ins\mos_rain.wasm`, `mos_lens.wasm`, or `mos_shrink.wasm` to avoid duplicate entries.
-> - Create `Plug-ins`, `helpers`, and `Scripts\Startup` if they do not exist yet. **Partial installs are fully supported.**
-
-### 3. Copy the language config
-
-Copy `manual\mos-suite.en.json` (English) or `manual\mos-suite.zh.json` (Chinese) to `%APPDATA%\EffectCraft\mos-suite.json`.
-The external helpers (`mos_rain`, `mos_lens`, `mos_lightmix`, `mos_rimlight`, `mos_lightsweep`, `mos_dissolve`) read `namesResolved` and `paramsResolved` from this file.
-
-### 4. Enable script permission (required for external helpers)
-
-In EffectCraft, go to **Settings ▸ Scripting & Expressions**, enable **Allow Scripts to Write Files and Access Network**, and restart EffectCraft so the startup script can scan external helpers automatically.
+| Group | Effect | Effect ID | Type | Version | Notes |
+| --- | --- | --- | --- | --- | --- |
+| MOS 3D | mos_dissolve | `mos.dissolve` | Helper | 1.0.0 | Moved from MOS Effects |
+| MOS 3D | mos_mir | `mos.mir` | Helper | 1.0.0 | 3D procedural terrain |
+| MOS 3D | mos_particular | `mos.particular` | Helper | 1.0.0 | Custom curve & ramp UI |
+| MOS Repair | mos_deband | `mos.deband` | Helper | 1.0.0 | Gradient debanding |
+| MOS Repair | mos_deflicker | `mos.deflicker` | Helper | 1.0.0 | Temporal deflicker |
+| MOS Light | mos_deepglow | `mos.deepglow` | Helper | 1.0.0 | Inverse-square glow |
+| MOS Light | mos_lightfactory | `mos.lightfactory` | Helper | 1.1.0 | Merged optical flares |
+| MOS Light | mos_lightsweep | `mos.lightsweep` | Helper | 1.2.0 | Moved from MOS Effects |
+| MOS Light | mos_shine | `mos.shine` | Helper | 1.0.0 | Volumetric rays |
+| MOS Deform | mos_shake | `mos.shake` | WASM | 1.2.0 | Camera shake |
+| MOS Deform | mos_收缩 (Warp) | `mos.ae.warp` | WASM | 1.3.0 | Chinese-only manifest |
+| MOS Deform | mos_ripple | `mos.ripple` | WASM | 1.1.0 | Moved from MOS Liquid |
+| MOS Deform | mos_rain | `mos.rain` | Helper | 5.0.0 | Moved from MOS Liquid |
+| MOS Deform | mos_lens | `mos.lens` | Helper | 2.0.0 | Moved from MOS Liquid |
+| MOS Deform | mos_linearwipe | `mos.linearwipe` | Helper | 1.0.0 | Linear wipe |
+| MOS Deform | mos_wipecircle | `mos.wipecircle` | Helper | 1.0.0 | Circle wipe |
+| MOS Deform | mos_warpchroma | `mos.warpchroma` | Helper | 1.0.0 | Chromatic warp |
+| MOS Blur | mos_blur | `mos.blur` | WASM | 0.1.0 | Feathered blur |
+| MOS Blur | mos_bokeh | `mos.bokeh` | Helper | 1.0.0 | Aperture bokeh |
+| MOS Blur | mos_dirblur | `mos.dirblur` | Helper | 1.0.0 | Directional blur |
+| MOS Blur | mos_radialblur | `mos.radialblur` | Helper | 1.0.0 | Radial blur |
+| MOS Blur | mos_zblur | `mos.zblur` | Helper | 1.0.0 | AI auto-depth support |
+| MOS VFX | mos_shadow | `mos.shadow` | WASM | 0.6.2 | Drop shadow |
+| MOS VFX | mos_lightmix | `mos.lightwrap` | Helper | 1.5.0 | Light wrap |
+| MOS VFX | mos_rimlight | `mos.rimlight` | Helper | 1.0.0 | 2D offset rim light |
+| MOS VFX | mos_shadowstudio | `mos.shadowstudio` | Helper | 1.0.0 | Multi-layer shadow |
+| MOS VFX | mos_normalmap | `mos.normalmap` | Helper | 1.0.0 | Normal map generator |
+| MOS VFX | mos_relight | `mos.relight` | Helper | 1.1.0 | AI auto-depth support |
+| MOS Color | mos_colorista | `mos.colorista` | Helper | 1.0.0 | Custom 3-way wheels UI |
+| MOS Color | mos_looks | `mos.looks` | Helper | 1.0.0 | Custom UI + ScriptUI panel |
+| MOS Color | mos_vibrance | `mos.vibrance` | Helper | 1.0.0 | Skin-safe vibrance |
+| MOS Stylize | mos_halftone | `mos.halftone` | Helper | 1.0.0 | Mono/CMYK/RGB/pop |
+| MOS Stylize | mos_pixelsort | `mos.pixelsort` | Helper | 1.0.0 | Pixel sorting |
+| MOS Stylize | mos_posterize | `mos.posterize` | Helper | 1.0.0 | Posterization |
+| MOS Stylize | mos_psykoblobs | `mos.psykoblobs` | Helper | 1.0.0 | Liquid blobs |
+| MOS Stylize | mos_scanlines | `mos.scanlines` | Helper | 1.0.0 | CRT scanlines |
+| MOS Stylize | mos_texturecells | `mos.texturecells` | Helper | 1.0.0 | Voronoi cells |
+| MOS Stylize | mos_twitch | `mos.twitch` | Helper | 1.0.0 | Multi-operator twitch |
+| MOS Stylize | mos_vignette | `mos.vignette` | Helper | 1.0.0 | Lens vignette |
 
 ---
 
-## Uninstall
+## Linux Installation
 
-- **Via Installer**: Re-open `MOS-Suite-Setup-1.5.0.exe` and click **Uninstall** on the Welcome step.
-- **Manual**: Quit EffectCraft and remove the copied `.wasm` files, `helpers\effectcraft-helper-mos-*.exe`, `Scripts\Startup\mos-load-helpers.jsx`, `mos-suite.json`, and `mos-suite\`.
+### Option 1 — Graphical M3 Wizard (Recommended)
+
+Extract `MOS-Suite-2.0.0-linux-x86_64.tar.gz` and run:
+
+```bash
+./MOS-Suite-Setup.sh
+```
+
+Uses the same Material Design 3 dark palette as the Windows installer with group filtering, independent name/parameter languages, and optional online AI depth model download (Hugging Face → hf-mirror fallback with SHA-256 verification). Requires Python 3 + PyQt6; automatically falls back to CLI when headless.
+
+### Option 2 — CLI Installer
+
+```bash
+./install.sh --dir "<EffectCraftData or ~/.config/effectcraft>" --download-model
+```
+
+Flags: `--names=system|en`, `--params=system|zh|en`, `--only=relight,zblur,lightfactory`, `--mirror=auto|hf|mirror`, `--uninstall`.
+
+### Option 3 — Manual Copy
+
+Copy files from `manual/` into your target folder (`<EffectCraft>/EffectCraftData/` for portable mode or `~/.config/effectcraft/`):
+
+- `manual/plug-ins/<zh-zh|zh-en|en-zh|en-en>/*.wasm` → `Plug-ins/` (5 files)
+- `manual/helpers/effectcraft-helper-mos-*` → `helpers/` (34 binaries, `chmod +x`)
+- `manual/Scripts/Startup/mos-load-helpers.jsx` → `Scripts/Startup/`
+- `manual/Scripts/ScriptUI Panels/mos_looks_editor.jsx` → `Scripts/ScriptUI Panels/`
+- `manual/models/mos_depth_worker.py` → `models/` (`chmod +x`)
+- `manual/mos-suite.en.json` (or `mos-suite.zh.json`) → `mos-suite.json`
+
+When upgrading, remove or disable legacy `mos_shrink.wasm`, `mos_rain.wasm`, `mos_lens.wasm`, and `effectcraft-helper-mos-opticalflares`.
 
 ---
 
-## Troubleshooting
+## Windows Installer Sources
 
-- **External helpers (Rain / Lens / Light Mix / Rim Light / Light Sweep / Dissolve) do not appear**: Run **Effects ▸ Scan Effect Helpers…** and verify Step 4 script permissions are enabled.
-- **Access denied when copying**: EffectCraft or a helper process is still running; quit completely and retry.
-- **Warp (`mos.ae.warp`) stays Chinese**: That plug-in currently ships a Chinese-only manifest (`mos_收缩`).
+The Windows C# installer sources (`suite/installer/src/*.cs`) and PowerShell build scripts (`suite/build.ps1`, `suite/installer/build.ps1`) are synced to v2.0.0 (scrollable 39-effect grid, 8 groups, retired helper cleanup, and optional online depth model download). Build on Windows once all 34 `.exe` helpers are compiled: `powershell -ExecutionPolicy Bypass -File suite\build.ps1`.
 
-## License
+Silent switches: `/S /names=en /params=zh /download-model /mirror=auto /dir="..."` and `/S /uninstall`.
 
-All effects in this suite are open source under **Apache-2.0**.
+---
+
+## AI Depth Model Download (Optional — `mos_relight` / `mos_zblur`)
+
+The 94.5 MB model is NOT bundled inside the main archive so the installer stays compact (~10 MB):
+
+1. **In-installer download**: Check **Download Depth Anything V2 Small** during setup (HF → hf-mirror fallback + SHA-256 verification)
+2. **Standalone script** (included in the Linux bundle):
+   ```bash
+   ./download-depth-model.sh --dir "<target>" --mirror auto
+   ```
+3. **Manual download**:
+   - Filename: `depth_anything_v2_small.onnx`
+   - Size: `99,060,839` bytes (~94.5 MiB)
+   - SHA-256: `afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c`
+   - Official URL: <https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx>
+   - Mirror URL: <https://hf-mirror.com/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx>
+   - Destination: `<target>/models/depth_anything_v2_small.onnx` (alongside `mos_depth_worker.py`)
+
+**Runtime requirement**: Python 3 with `onnxruntime` and `numpy` (override via `MOS_DEPTH_PYTHON=/path/to/python` or `MOS_DEPTH_MODEL=/path/to/model.onnx`). Uninstalling preserves the downloaded model file.
+
+---
+
+## Troubleshooting & License
+
+- **Helpers not showing up**: Enable **Settings ▸ Scripting & Expressions ▸ Allow Scripts to Write Files and Access Network**, then restart or run **Effects ▸ Scan Effect Helpers…**
+- **Custom UI missing**: Curve/ramp and 3-way color wheel panels require **EffectCraft-m**; official EffectCraft 0.27.0 falls back to standard controls
+- **License**: All effects and installers are open source under **Apache-2.0**

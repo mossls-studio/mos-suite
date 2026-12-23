@@ -39,6 +39,11 @@ namespace MosSuite
         private bool lastWasUninstall = false;
         private int lastInstalledCount = 0;
         private bool lastInstalledHelper = false;
+        private bool lastInstalledAiDepth = false;
+        private string lastModelStatus = "skipped";
+        private string lastModelError = "";
+        private bool downloadDepthModel = true;
+        private string modelMirror = "auto";
         private string errorText = "";
 
         // Chrome & layout panels
@@ -493,41 +498,51 @@ namespace MosSuite
             Widgets.Place(body, pad, Theme.Dp(48), innerW, Theme.Dp(46));
             p.Controls.Add(body);
 
-            // Overview card with 5 effect groups
+            // Overview card with 8 effect groups (2 columns x 4 rows)
             M3Card card = new M3Card();
             card.FillColor = Theme.SurfaceContainer;
-            Widgets.Place(card, pad, Theme.Dp(106), innerW, Theme.Dp(224));
+            Widgets.Place(card, pad, Theme.Dp(108), innerW, Theme.Dp(220));
             p.Controls.Add(card);
 
             string[] groups = {
+                L10n.T("welcome.group.3d"),
+                L10n.T("welcome.group.repair"),
+                L10n.T("welcome.group.light"),
                 L10n.T("welcome.group.deform"),
-                L10n.T("welcome.group.liquid"),
+                L10n.T("welcome.group.blur"),
                 L10n.T("welcome.group.vfx"),
-                L10n.T("welcome.group.effects"),
-                L10n.T("welcome.group.blur")
+                L10n.T("welcome.group.color"),
+                L10n.T("welcome.group.stylize")
             };
-            Color[] dots = { Theme.Primary, Theme.Tertiary, Theme.Secondary, Theme.Tertiary, Theme.Primary };
+            Color[] dots = {
+                Theme.Primary, Theme.Secondary, Theme.Tertiary, Theme.Primary,
+                Theme.Secondary, Theme.Tertiary, Theme.Primary, Theme.Secondary
+            };
 
             card.Paint += delegate(object s, PaintEventArgs e)
             {
                 Graphics g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+                int colW = (innerW - Theme.Dp(40)) / 2;
                 for (int i = 0; i < groups.Length; i++)
                 {
-                    int rowY = Theme.Dp(14) + i * Theme.Dp(40);
-                    RectangleF dot = new RectangleF(Theme.Dp(20), rowY + Theme.Dp(10), Theme.Dp(8), Theme.Dp(8));
+                    int col = i / 4;
+                    int row = i % 4;
+                    int x = Theme.Dp(18) + col * (colW + Theme.Dp(8));
+                    int rowY = Theme.Dp(16) + row * Theme.Dp(48);
+                    RectangleF dot = new RectangleF(x, rowY + Theme.Dp(10), Theme.Dp(8), Theme.Dp(8));
                     Theme.FillRound(g, dots[i], dot, Theme.Dpf(4f));
 
-                    Rectangle tr = new Rectangle(Theme.Dp(40), rowY, innerW - Theme.Dp(60), Theme.Dp(28));
-                    TextRenderer.DrawText(g, groups[i], Theme.BodyMedium, tr, Theme.OnSurface,
+                    Rectangle tr = new Rectangle(x + Theme.Dp(18), rowY, colW - Theme.Dp(22), Theme.Dp(28));
+                    TextRenderer.DrawText(g, groups[i], Theme.BodySmall, tr, Theme.OnSurface,
                         TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
 
-                    if (i < groups.Length - 1)
+                    if (row < 3)
                     {
                         using (Pen pen = new Pen(Theme.OutlineVariant, Theme.Dpf(1f)))
                         {
-                            g.DrawLine(pen, Theme.Dp(40), rowY + Theme.Dp(34), innerW - Theme.Dp(20), rowY + Theme.Dp(34));
+                            g.DrawLine(pen, x + Theme.Dp(18), rowY + Theme.Dp(38), x + colW - Theme.Dp(8), rowY + Theme.Dp(38));
                         }
                     }
                 }
@@ -645,7 +660,7 @@ namespace MosSuite
             if (langPreviewValue == null) return;
             string n = L10n.ResolveNames(namesLanguage);
             string pr = L10n.ResolveParams(paramsLanguage);
-            string group = L10n.GroupName("liquid", n);
+            string group = L10n.GroupName("deform", n);
             string eff = L10n.EffectName("rain", n);
             string paramSample = pr == "zh" ? "雨滴密度 · 折射强度" : "Drop Density · Refraction";
             langPreviewValue.Text = group + "  ▸  " + eff + "   (" + paramSample + ")";
@@ -679,11 +694,18 @@ namespace MosSuite
             p.Controls.Add(body);
 
             string resolvedNames = L10n.ResolveNames(namesLanguage);
-            int gapX = Theme.Dp(12);
+            int startY = Theme.Dp(78);
+            Panel scrollHost = new Panel();
+            scrollHost.AutoScroll = true;
+            scrollHost.BackColor = Theme.Surface;
+            Widgets.Place(scrollHost, pad, startY, innerW, p.Height - startY - Theme.Dp(6));
+            p.Controls.Add(scrollHost);
+
+            int gapX = Theme.Dp(10);
             int gapY = Theme.Dp(8);
-            int cardW = (innerW - gapX) / 2;
-            int cardH = Theme.Dp(52);
-            int startY = Theme.Dp(80);
+            int usableW = innerW - SystemInformation.VerticalScrollBarWidth - Theme.Dp(6);
+            int cardW = (usableW - gapX) / 2;
+            int cardH = Theme.Dp(54);
 
             for (int i = 0; i < components.Count; i++)
             {
@@ -691,14 +713,18 @@ namespace MosSuite
                 int col = i % 2;
                 int row = i / 2;
 
+                string meta = L10n.GroupName(c.Group, resolvedNames) + " · v" + c.Version;
+                if (c.CustomUi) meta += " · " + L10n.T("effects.customUiTag");
+                if (c.AiDepth) meta += " · " + L10n.T("effects.aiTag");
+
                 M3EffectCard card = new M3EffectCard(c.Selected);
                 card.Title = c.Name(resolvedNames);
-                card.Meta = L10n.GroupName(c.Group, resolvedNames) + " · v" + c.Version;
+                card.Meta = meta;
                 card.Badge = c.IsHelper ? L10n.T("effects.helperTag") : L10n.T("effects.wasmTag");
                 card.BadgePrimary = c.IsHelper;
                 card.StatusTag = state.Has(c) ? L10n.T("effects.installedTag") : "";
                 card.BackColor = Theme.Surface;
-                Widgets.Place(card, pad + col * (cardW + gapX), startY + row * (cardH + gapY), cardW, cardH);
+                Widgets.Place(card, col * (cardW + gapX), row * (cardH + gapY), cardW, cardH);
 
                 ComponentInfo captured = c;
                 card.Toggled += delegate
@@ -707,7 +733,7 @@ namespace MosSuite
                     RefreshEffectsHeader();
                     UpdateFooter();
                 };
-                p.Controls.Add(card);
+                scrollHost.Controls.Add(card);
                 effectCards.Add(card);
             }
 
@@ -818,17 +844,17 @@ namespace MosSuite
             M3Card sumCard = new M3Card();
             sumCard.FillColor = Theme.SurfaceLow;
             sumCard.BorderColor = Theme.OutlineVariant;
-            Widgets.Place(sumCard, pad, Theme.Dp(242), innerW, Theme.Dp(172));
+            Widgets.Place(sumCard, pad, Theme.Dp(238), innerW, Theme.Dp(104));
             p.Controls.Add(sumCard);
 
             M3Text sumTitle = Widgets.Label(L10n.T("loc.summary"), Theme.TitleSmall, Theme.Primary, Theme.SurfaceLow);
-            Widgets.Place(sumTitle, Theme.Dp(18), Theme.Dp(16), innerW - Theme.Dp(36), Theme.Dp(22));
+            Widgets.Place(sumTitle, Theme.Dp(18), Theme.Dp(12), innerW - Theme.Dp(36), Theme.Dp(22));
             sumCard.Controls.Add(sumTitle);
 
             string nLabel = L10n.NamesLabel(L10n.ResolveNames(namesLanguage));
             string pLabel = L10n.ParamsLabel(L10n.ResolveParams(paramsLanguage));
             M3Text sumLang = Widgets.Label(L10n.F("loc.summary.lang", nLabel, pLabel), Theme.BodyMedium, Theme.OnSurface, Theme.SurfaceLow);
-            Widgets.Place(sumLang, Theme.Dp(18), Theme.Dp(46), innerW - Theme.Dp(36), Theme.Dp(24));
+            Widgets.Place(sumLang, Theme.Dp(18), Theme.Dp(38), innerW - Theme.Dp(36), Theme.Dp(22));
             sumCard.Controls.Add(sumLang);
 
             int selCount = SelectedCount();
@@ -837,17 +863,50 @@ namespace MosSuite
                 ? L10n.F("loc.summary.count", selCount, helperCount)
                 : L10n.F("loc.summary.countWasmOnly", selCount);
             M3Text sumCount = Widgets.Label(countLine, Theme.BodyMedium, Theme.OnSurface, Theme.SurfaceLow);
-            Widgets.Place(sumCount, Theme.Dp(18), Theme.Dp(74), innerW - Theme.Dp(36), Theme.Dp(24));
+            Widgets.Place(sumCount, Theme.Dp(18), Theme.Dp(64), innerW - Theme.Dp(36), Theme.Dp(24));
             sumCard.Controls.Add(sumCount);
 
-            // Selected effect chips summary (wrapped so all 11 names remain visible)
-            string resolvedNames = L10n.ResolveNames(namesLanguage);
-            List<string> names = new List<string>();
-            for (int i = 0; i < components.Count; i++) if (components[i].Selected) names.Add(components[i].Name(resolvedNames));
-            M3Text sumList = Widgets.Label(string.Join(" · ", names.ToArray()), Theme.BodySmall, Theme.OnSurfaceVariant, Theme.SurfaceLow);
-            sumList.Wrapped = true;
-            Widgets.Place(sumList, Theme.Dp(18), Theme.Dp(104), innerW - Theme.Dp(36), Theme.Dp(56));
-            sumCard.Controls.Add(sumList);
+            // Optional online AI depth model download card
+            M3Card modelCard = new M3Card();
+            modelCard.FillColor = Theme.SurfaceContainer;
+            Widgets.Place(modelCard, pad, Theme.Dp(354), innerW, Theme.Dp(86));
+            p.Controls.Add(modelCard);
+
+            bool modelPresent = InstallerCore.IsDepthModelValid(root);
+            if (modelPresent)
+            {
+                M3Text mOk = Widgets.Label(L10n.T("loc.model.present"), Theme.BodyMedium, Theme.Primary, Theme.SurfaceContainer);
+                mOk.Wrapped = true;
+                Widgets.Place(mOk, Theme.Dp(18), Theme.Dp(26), innerW - Theme.Dp(36), Theme.Dp(34));
+                modelCard.Controls.Add(mOk);
+            }
+            else
+            {
+                CheckBox dlCheck = new CheckBox();
+                dlCheck.Text = L10n.T("loc.model.check");
+                dlCheck.Checked = downloadDepthModel;
+                dlCheck.Font = Theme.BodySmall;
+                dlCheck.ForeColor = Theme.OnSurface;
+                dlCheck.BackColor = Theme.SurfaceContainer;
+                dlCheck.SetBounds(Theme.Dp(18), Theme.Dp(10), innerW - Theme.Dp(36), Theme.Dp(28));
+                dlCheck.CheckedChanged += delegate { downloadDepthModel = dlCheck.Checked; };
+                modelCard.Controls.Add(dlCheck);
+
+                M3Text srcLbl = Widgets.Label(L10n.T("loc.model.source"), Theme.BodySmall, Theme.OnSurfaceVariant, Theme.SurfaceContainer);
+                Widgets.Place(srcLbl, Theme.Dp(18), Theme.Dp(48), Theme.Dp(62), Theme.Dp(24));
+                modelCard.Controls.Add(srcLbl);
+
+                M3ConnectedButtonGroup grpMirror = new M3ConnectedButtonGroup();
+                grpMirror.Compact = true;
+                grpMirror.Values = new string[] { "auto", "hf", "mirror" };
+                grpMirror.Labels = new string[] { L10n.T("loc.model.auto"), L10n.T("loc.model.hf"), L10n.T("loc.model.mirror") };
+                grpMirror.Selected = modelMirror;
+                grpMirror.BackColor = Theme.SurfaceContainer;
+                Widgets.Place(grpMirror, Theme.Dp(82), Theme.Dp(44), Theme.Dp(290), Theme.Dp(30));
+                grpMirror.SnapState();
+                grpMirror.SelectionChanged += delegate { modelMirror = grpMirror.Selected; };
+                modelCard.Controls.Add(grpMirror);
+            }
         }
 
         private void OnBrowseFolder(object sender, EventArgs e)
@@ -934,17 +993,25 @@ namespace MosSuite
                 Widgets.Place(body, pad + Theme.Dp(24), Theme.Dp(160), innerW - Theme.Dp(48), Theme.Dp(54));
                 p.Controls.Add(body);
 
-                if (!lastWasUninstall && lastInstalledHelper)
+                if (!lastWasUninstall && (lastInstalledHelper || lastInstalledAiDepth))
                 {
+                    string tipMsg = lastInstalledHelper ? L10n.T("done.helperTip") : "";
+                    if (lastInstalledAiDepth)
+                    {
+                        string modelNote = lastModelStatus == "downloaded" || lastModelStatus == "present"
+                            ? L10n.T("done.modelOk")
+                            : (lastModelStatus == "failed" ? L10n.F("done.modelFail", lastModelError) : L10n.T("done.modelSkip"));
+                        tipMsg = tipMsg.Length > 0 ? (tipMsg + "\r\n\r\n" + modelNote) : modelNote;
+                    }
                     M3Card tip = new M3Card();
                     tip.FillColor = Theme.SurfaceContainer;
                     tip.BorderColor = Theme.OutlineVariant;
-                    Widgets.Place(tip, pad, Theme.Dp(234), innerW, Theme.Dp(108));
+                    Widgets.Place(tip, pad, Theme.Dp(224), innerW, Theme.Dp(148));
                     p.Controls.Add(tip);
 
-                    M3Text tipText = Widgets.Label(L10n.T("done.helperTip"), Theme.BodyMedium, Theme.OnSurfaceVariant, Theme.SurfaceContainer);
+                    M3Text tipText = Widgets.Label(tipMsg, Theme.BodySmall, Theme.OnSurfaceVariant, Theme.SurfaceContainer);
                     tipText.Wrapped = true;
-                    Widgets.Place(tipText, Theme.Dp(20), Theme.Dp(18), innerW - Theme.Dp(40), Theme.Dp(74));
+                    Widgets.Place(tipText, Theme.Dp(20), Theme.Dp(16), innerW - Theme.Dp(40), Theme.Dp(116));
                     tip.Controls.Add(tipText);
                 }
             }
@@ -992,6 +1059,8 @@ namespace MosSuite
             opts.Root = root;
             opts.NamesLanguage = namesLanguage;
             opts.ParamsLanguage = paramsLanguage;
+            opts.DownloadDepthModel = downloadDepthModel;
+            opts.ModelMirror = modelMirror;
             foreach (ComponentInfo c in components)
             {
                 opts.Components.Add(new ComponentInfo
@@ -1000,8 +1069,11 @@ namespace MosSuite
                     Wasm = c.Wasm,
                     HelperExe = c.HelperExe,
                     LegacyWasm = c.LegacyWasm,
+                    CompanionScript = c.CompanionScript,
                     Version = c.Version,
                     Group = c.Group,
+                    CustomUi = c.CustomUi,
+                    AiDepth = c.AiDepth,
                     Selected = c.Selected
                 });
             }
@@ -1018,6 +1090,9 @@ namespace MosSuite
                     {
                         lastInstalledCount = report.InstalledCount;
                         lastInstalledHelper = report.InstalledAnyHelper;
+                        lastInstalledAiDepth = report.InstalledAnyAiDepth;
+                        lastModelStatus = report.ModelStatus;
+                        lastModelError = report.ModelError;
                         outcome = InstallOutcome.Done;
                     }
                     else

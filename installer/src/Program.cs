@@ -17,6 +17,8 @@ namespace MosSuite
         {
             bool silent = false;
             bool uninstall = false;
+            bool downloadModel = false;
+            string mirror = "auto";
             string names = null;
             string parameters = null;
             string dir = null;
@@ -27,6 +29,8 @@ namespace MosSuite
                 if (a.Length == 0) continue;
                 if (Equals(a, "/S") || Equals(a, "--silent") || Equals(a, "/silent")) silent = true;
                 else if (Equals(a, "/uninstall") || Equals(a, "--uninstall")) uninstall = true;
+                else if (Equals(a, "/download-model") || Equals(a, "--download-model")) downloadModel = true;
+                else if (a.StartsWith("/mirror=", StringComparison.OrdinalIgnoreCase)) mirror = NormalizeMirror(a.Substring(8));
                 else if (a.StartsWith("/names=", StringComparison.OrdinalIgnoreCase)) names = NormalizeNames(a.Substring(7));
                 else if (a.StartsWith("/params=", StringComparison.OrdinalIgnoreCase)) parameters = NormalizeParams(a.Substring(8));
                 else if (a.StartsWith("/effects=", StringComparison.OrdinalIgnoreCase))
@@ -47,7 +51,15 @@ namespace MosSuite
                 return 0;
             }
 
-            return RunSilent(names, parameters, dir, uninstall);
+            return RunSilent(names, parameters, dir, uninstall, downloadModel, mirror);
+        }
+
+        private static string NormalizeMirror(string value)
+        {
+            string v = value.Trim().ToLowerInvariant();
+            if (v == "hf" || v == "huggingface") return "hf";
+            if (v == "mirror" || v == "hf-mirror") return "mirror";
+            return "auto";
         }
 
         private static string NormalizeNames(string value)
@@ -70,7 +82,7 @@ namespace MosSuite
             return v;
         }
 
-        private static int RunSilent(string names, string parameters, string dir, bool uninstall)
+        private static int RunSilent(string names, string parameters, string dir, bool uninstall, bool downloadModel, string mirror)
         {
             string root = string.IsNullOrEmpty(dir) ? InstallerCore.DefaultRoot() : dir;
             List<string> lines = new List<string>();
@@ -89,9 +101,12 @@ namespace MosSuite
                 options.Root = root;
                 options.NamesLanguage = string.IsNullOrEmpty(names) ? "system" : names;
                 options.ParamsLanguage = string.IsNullOrEmpty(parameters) ? "system" : parameters;
+                options.DownloadDepthModel = downloadModel;
+                options.ModelMirror = string.IsNullOrEmpty(mirror) ? "auto" : mirror;
                 options.Components = InstallerCore.Components();
                 InstallReport result = InstallerCore.Install(options, delegate(float v, string s) { lines.Add(s); });
                 lines.Add("install " + (result.Ok ? "ok" : "failed: " + result.Error));
+                lines.Add("model " + result.ModelStatus + (string.IsNullOrEmpty(result.ModelError) ? "" : ": " + result.ModelError));
                 lines.Add("root " + root);
                 lines.Add("names " + options.NamesLanguage);
                 lines.Add("params " + options.ParamsLanguage);

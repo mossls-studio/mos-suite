@@ -1,5 +1,8 @@
 installer/stage/
+installer/stage-linux/
 installer/obj/
 release/
 *.log
 installer/payload/
+__pycache__/
+*.pyc
