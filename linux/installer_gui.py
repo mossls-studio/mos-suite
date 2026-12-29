@@ -115,13 +115,26 @@ class MotionHub(QtCore.QObject):
             self._last = time.monotonic()
             self._timer.start()
 
+    def unsubscribe(self, cb: Callable[[float], bool]) -> None:
+        if cb in self._callbacks:
+            self._callbacks.remove(cb)
+        if not self._callbacks and self._timer.isActive():
+            self._timer.stop()
+
     def _tick(self) -> None:
         now = time.monotonic()
         dt = max(0.001, min(now - self._last, 0.05))
         self._last = now
         keep: List[Callable[[float], bool]] = []
         for cb in list(self._callbacks):
-            if cb(dt):
+            try:
+                alive = bool(cb(dt))
+            except RuntimeError:
+                # Wrapped C++ Qt object was destroyed during page rebuild
+                continue
+            except Exception:
+                continue
+            if alive:
                 keep.append(cb)
         self._callbacks = keep
         if not self._callbacks:
@@ -824,6 +837,12 @@ class M3CheckTile(QtWidgets.QAbstractButton):
         self.setAttribute(QtCore.Qt.WidgetAttribute.WA_Hover, True)
         self.toggled.connect(self._on_toggled)
 
+    def setChecked(self, checked: bool):
+        super().setChecked(checked)
+        if hasattr(self, "_chk_t"):
+            self._chk_t.snap(1.0 if checked else 0.0)
+            self.update()
+
     def _on_toggled(self, val: bool):
         self._chk_t.target = 1.0 if val else 0.0
         MOTION.subscribe(self._on_tick)
@@ -879,12 +898,15 @@ class M3CheckTile(QtWidgets.QAbstractButton):
             p.fillPath(path, qcol("on_surface", self._state_alpha.value))
         self._ripples.paint(p, path, "on_surface")
 
+        # Always agree with logical checked state even if spring hasn't settled yet
         st = max(0.0, min(1.0, self._chk_t.value))
+        if not self.isChecked() and st > 0.99:
+            st = 0.0
         box = QtCore.QRectF(rect.left() + 6.0, rect.center().y() - 9.0, 18.0, 18.0)
         bp = pill_path(box, 5.0)
         if not self.isEnabled():
             p.fillPath(bp, qcol("on_surface", 0.12))
-            if st > 0.1:
+            if self.isChecked() and st > 0.1:
                 draw_rounded_check(p, box, qcol("on_surface", 0.38), stroke_w=2.0, progress=st)
             fg = qcol("on_surface", 0.38)
         else:
@@ -899,7 +921,7 @@ class M3CheckTile(QtWidgets.QAbstractButton):
 
 
 class M3PetalLoader(QtWidgets.QWidget):
-    """Low-petal M3 Expressive morphing loader (Rule #7): 4-petal <-> pentagon <-> capsule <-> 6-petal <-> ellipse."""
+    """Smooth M3 Expressive morphing petal loader: 4-leaf clover <-> rounded pentagon <-> smooth pill <-> 6-petal cookie <-> ellipse."""
 
     def __init__(self, size: int = 44, parent: Optional[QtWidgets.QWidget] = None):
         super().__init__(parent)
@@ -908,16 +930,31 @@ class M3PetalLoader(QtWidgets.QWidget):
         self._morph_t = 0.0
         self._step_idx = 0
         self._active = True
+        self.destroyed.connect(self.stop)
         MOTION.subscribe(self._on_tick)
 
     def stop(self):
         self._active = False
+        try:
+            MOTION.unsubscribe(self._on_tick)
+        except Exception:
+            pass
+
+    def hideEvent(self, e):
+        self.stop()
+        super().hideEvent(e)
+
+    def showEvent(self, e):
+        if not self._active:
+            self._active = True
+            MOTION.subscribe(self._on_tick)
+        super().showEvent(e)
 
     def _on_tick(self, dt: float) -> bool:
         if not self._active:
             return False
-        self._angle += dt * 1.4
-        self._morph_t += dt * 1.35
+        self._angle += dt * 1.15
+        self._morph_t += dt * 1.25
         if self._morph_t >= 1.0:
             self._morph_t -= 1.0
             self._step_idx = (self._step_idx + 1) % 5
@@ -926,40 +963,49 @@ class M3PetalLoader(QtWidgets.QWidget):
 
     @staticmethod
     def _shape_radius(idx: int, theta: float) -> float:
-        if idx == 0:    # 4-petal rounded clover
+        if idx == 0:    # 4-petal soft clover
             return 0.78 + 0.22 * math.cos(4.0 * theta)
-        if idx == 1:    # rounded pentagon
+        if idx == 1:    # rounded pentagon cookie
             return 0.86 + 0.14 * math.cos(5.0 * theta)
-        if idx == 2:    # soft capsule
-            return 0.76 + 0.24 * abs(math.cos(theta))
+        if idx == 2:    # smooth rounded stadium/pill (no sharp abs() cusp)
+            c = math.cos(theta)
+            s = math.sin(theta)
+            denom = math.pow(abs(c) ** 2.6 / (1.0 ** 2.6) + abs(s) ** 2.6 / (0.64 ** 2.6), 1.0 / 2.6)
+            return 0.98 / max(denom, 1e-4)
         if idx == 3:    # 6-petal soft flower
-            return 0.84 + 0.16 * math.cos(6.0 * theta)
+            return 0.85 + 0.15 * math.cos(6.0 * theta)
         # smooth ellipse
-        return 0.78 + 0.22 * math.cos(2.0 * theta)
+        return 0.80 + 0.20 * math.cos(2.0 * theta)
 
     def paintEvent(self, _e):
         p = QtGui.QPainter(self)
         p.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing, True)
         cx, cy = self.width() * 0.5, self.height() * 0.5
-        base_r = min(self.width(), self.height()) * 0.44
+        base_r = min(self.width(), self.height()) * 0.43
         a = self._step_idx
         b = (self._step_idx + 1) % 5
-        # Smooth cubic ease
-        t = self._morph_t
-        e = t * t * (3.0 - 2.0 * t)
-        path = QtGui.QPainterPath()
-        steps = 64
-        for i in range(steps + 1):
+        # Smooth quintic ease-in-out for organic M3 morph feel
+        t = max(0.0, min(1.0, self._morph_t))
+        e = t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+        steps = 128
+        pts = []
+        for i in range(steps):
             ang = (2.0 * math.pi * i) / steps
             ra = self._shape_radius(a, ang)
             rb = self._shape_radius(b, ang)
             rr = base_r * (ra + (rb - ra) * e)
             px = cx + rr * math.cos(ang + self._angle)
             py = cy + rr * math.sin(ang + self._angle)
-            if i == 0:
-                path.moveTo(px, py)
-            else:
-                path.lineTo(px, py)
+            pts.append(QtCore.QPointF(px, py))
+        path = QtGui.QPainterPath()
+        # Closed quadratic midpoint spline for silky smooth petals at any size
+        mid0 = QtCore.QPointF((pts[-1].x() + pts[0].x()) * 0.5, (pts[-1].y() + pts[0].y()) * 0.5)
+        path.moveTo(mid0)
+        for i in range(steps):
+            p0 = pts[i]
+            p1 = pts[(i + 1) % steps]
+            mid = QtCore.QPointF((p0.x() + p1.x()) * 0.5, (p0.y() + p1.y()) * 0.5)
+            path.quadTo(p0, mid)
         path.closeSubpath()
         p.fillPath(path, qcol("primary"))
 
@@ -1664,7 +1710,7 @@ class InstallerWindow(QtWidgets.QMainWindow):
         ml = QtWidgets.QVBoxLayout(m_card)
         ml.setContentsMargins(20, 16, 20, 16)
         ml.setSpacing(8)
-        ml.addWidget(self._lbl(self._t("AI 深度模型（供 mos_光影重构 / mos_z模糊 使用）", "AI depth model (for Relight / Z-Blur)"), px=14, medium=True))
+        ml.addWidget(self._lbl(self._t("AI 推理模型（深度 / 法线 / 抠像）", "AI inference models (Depth / Normal / Cutout)"), px=14, medium=True))
 
         self.chk_model = M3CheckTile(self._t(
             "同时在线下载 Depth Anything V2 Small（约 94.5 MB，SHA-256 校验）",
@@ -1676,6 +1722,9 @@ class InstallerWindow(QtWidgets.QMainWindow):
 
         self.lbl_model_status = self._lbl("", px=12, role="on_surface_variant", wrap=True)
         ml.addWidget(self.lbl_model_status)
+
+        self.lbl_extra_models = self._lbl("", px=12, role="on_surface_variant", wrap=True)
+        ml.addWidget(self.lbl_extra_models)
 
         self.mirror_row_widget = QtWidgets.QWidget()
         self.mirror_row_widget.setFixedHeight(40)
@@ -1734,7 +1783,7 @@ class InstallerWindow(QtWidgets.QMainWindow):
         self.lbl_path_status.setStyleSheet(f"color: {T['primary' if exists else 'on_surface_variant']}; background: transparent;")
 
         if self.model_info and core.is_depth_model_valid(self.target_dir, self.model_info):
-            self.lbl_model_status.setText(self._t("已检测到通过 SHA-256 校验的深度模型，无需重复下载。", "Verified depth model already present — no download needed."))
+            self.lbl_model_status.setText(self._t("Depth Anything V2 Small：已就绪（SHA-256 校验通过）", "Depth Anything V2 Small: verified and ready"))
             self.lbl_model_status.setStyleSheet(f"color: {T['primary']}; background: transparent;")
             self.chk_model.setChecked(False)
             self.chk_model.setEnabled(False)
@@ -1744,6 +1793,25 @@ class InstallerWindow(QtWidgets.QMainWindow):
             self.lbl_model_status.setStyleSheet(f"color: {T['on_surface_variant']}; background: transparent;")
             self.chk_model.setEnabled(True)
             self.mirror_row_widget.setVisible(True)
+
+        # Report all other AI models (depth base, Metric3D normal, cutout)
+        if hasattr(self, "lbl_extra_models"):
+            lines = []
+            models_dir = self.target_dir / "models"
+            for m_info in self.manifest.get("models", [])[1:]:
+                fn = m_info["filename"]
+                nm = m_info["nameZh"] if self.lang == "zh" else m_info["nameEn"]
+                ok = (models_dir / fn).is_file()
+                tag = self._t("已就绪", "ready") if ok else self._t("未安装（可手动放入 models/）", "not installed (optional, place in models/)")
+                lines.append(f"• {nm}: {tag}")
+            cutout_candidates = ("birefnet-general-lite.onnx", "isnet-anime.onnx", "u2netp.onnx", "u2net.onnx")
+            found_cutout = [fn for fn in cutout_candidates if (models_dir / fn).is_file()]
+            c_name = self._t("抠像模型（mos_抠像）", "Cutout models (mos_cutout)")
+            if found_cutout:
+                lines.append(f"• {c_name}: {', '.join(found_cutout)}")
+            else:
+                lines.append(f"• {c_name}: " + self._t("自动探测系统/rembg/.u2net 或手动放入 models/", "auto-detected from rembg/.u2net or place in models/"))
+            self.lbl_extra_models.setText("\n".join(lines))
 
     # ---------------- Page 4: Working / Done / Error ----------------
 

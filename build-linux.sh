@@ -72,7 +72,9 @@ PY
 cp "$MOS/形变/mos_液态/mos_雨滴/tools/mos-load-helpers.jsx" "$MANUAL/Scripts/Startup/mos-load-helpers.jsx"
 cp "$MOS/调色/mos_looks/editor/mos_looks_editor.jsx" "$MANUAL/Scripts/ScriptUI Panels/mos_looks_editor.jsx"
 cp "$MOS/vfx/mos_光影重构/tools/mos_depth_worker.py" "$MANUAL/models/mos_depth_worker.py"
-chmod +x "$MANUAL/models/mos_depth_worker.py"
+cp "$MOS/vfx/mos_AI法线/tools/mos_normal_worker.py" "$MANUAL/models/mos_normal_worker.py"
+cp "$MOS/vfx/mos_抠像/tools/mos_cutout_worker.py" "$MANUAL/models/mos_cutout_worker.py"
+chmod +x "$MANUAL/models/mos_depth_worker.py" "$MANUAL/models/mos_normal_worker.py" "$MANUAL/models/mos_cutout_worker.py"
 
 # Language config templates
 cat > "$MANUAL/mos-suite.zh.json" <<EOF

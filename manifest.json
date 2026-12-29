@@ -5,8 +5,8 @@
   "models": [
     {
       "id": "depth-anything-v2-small",
-      "nameZh": "Depth Anything V2 Small 深度模型",
-      "nameEn": "Depth Anything V2 Small depth model",
+      "nameZh": "Depth Anything V2 Small（深度 · 平衡）",
+      "nameEn": "Depth Anything V2 Small (Depth · Balanced)",
       "filename": "depth_anything_v2_small.onnx",
       "worker": "mos_depth_worker.py",
       "sizeBytes": 99060839,
@@ -21,6 +21,43 @@
       "urls": {
         "hf": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx",
         "mirror": "https://hf-mirror.com/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx"
+      },
+      "requirements": "Python 3 + onnxruntime + numpy"
+    },
+    {
+      "id": "depth-anything-v2-base",
+      "nameZh": "Depth Anything V2 Base（深度 · 增强）",
+      "nameEn": "Depth Anything V2 Base (Depth · Enhanced)",
+      "filename": "depth_anything_v2_base.onnx",
+      "worker": "mos_depth_worker.py",
+      "sizeBytes": 388917010,
+      "sha256": "dab40f67d5ead5e0ed52acfae41a717a708b02bc57f6cb761c5de828f26a7289",
+      "license": "CC-BY-NC-4.0",
+      "usedBy": [
+        "depthmap",
+        "ainormal"
+      ],
+      "urls": {
+        "hf": "https://huggingface.co/onnx-community/depth-anything-v2-base/resolve/main/onnx/model.onnx",
+        "mirror": "https://hf-mirror.com/onnx-community/depth-anything-v2-base/resolve/main/onnx/model.onnx"
+      },
+      "requirements": "Python 3 + onnxruntime + numpy"
+    },
+    {
+      "id": "metric3d-vit-small-fp16",
+      "nameZh": "Metric3D ViT-Small FP16（AI 法线）",
+      "nameEn": "Metric3D ViT-Small FP16 (AI Normal)",
+      "filename": "metric3d_vit_small_fp16.onnx",
+      "worker": "mos_normal_worker.py",
+      "sizeBytes": 75778144,
+      "sha256": "4afcc0893dbb3c0c63e270f8bb24bfa63ccf2dc68ab9c0c3601fdae4f0aafd9b",
+      "license": "BSD-2-Clause",
+      "usedBy": [
+        "ainormal"
+      ],
+      "urls": {
+        "hf": "https://huggingface.co/onnx-community/metric3d-vit-small/resolve/main/onnx/model_fp16.onnx",
+        "mirror": "https://hf-mirror.com/onnx-community/metric3d-vit-small/resolve/main/onnx/model_fp16.onnx"
       },
       "requirements": "Python 3 + onnxruntime + numpy"
     }
