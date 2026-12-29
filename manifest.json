@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "suiteVersion": "2.0.0",
+  "suiteVersion": "2.1.0",
   "license": "Apache-2.0",
   "models": [
     {
@@ -14,7 +14,9 @@
       "license": "Apache-2.0",
       "usedBy": [
         "relight",
-        "zblur"
+        "zblur",
+        "depthmap",
+        "ainormal"
       ],
       "urls": {
         "hf": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx",
@@ -703,6 +705,70 @@
       "noteZh": "光学暗角压边",
       "noteEn": "Optical lens vignette",
       "github": "https://github.com/mossls-studio/mos-vignette"
+    },
+    {
+      "id": "ainormal",
+      "effectId": "mos.ainormal",
+      "group": "vfx",
+      "type": "helper",
+      "bin": "effectcraft-helper-mos-ainormal",
+      "version": "1.0.0",
+      "nameZh": "mos_AI法线",
+      "nameEn": "mos_ainormal",
+      "repo": "vfx/mos_AI法线",
+      "customUi": false,
+      "aiDepth": true,
+      "noteZh": "AI 表面法线估计（Metric3D / Depth Anything V2）",
+      "noteEn": "AI surface normal estimation (Metric3D / Depth Anything V2)",
+      "github": "https://github.com/mossls-studio/mos-ainormal"
+    },
+    {
+      "id": "cutout",
+      "effectId": "mos.cutout",
+      "group": "vfx",
+      "type": "helper",
+      "bin": "effectcraft-helper-mos-cutout",
+      "version": "1.7.0",
+      "nameZh": "mos_抠像",
+      "nameEn": "mos_cutout",
+      "repo": "vfx/mos_抠像",
+      "customUi": true,
+      "aiDepth": false,
+      "noteZh": "双模式 AI 抠像（绿幕/纯色 + 视频抠像）",
+      "noteEn": "Dual-mode AI keying & video matting",
+      "github": "https://github.com/mossls-studio/mos-cutout"
+    },
+    {
+      "id": "depthmap",
+      "effectId": "mos.depthmap",
+      "group": "vfx",
+      "type": "helper",
+      "bin": "effectcraft-helper-mos-depthmap",
+      "version": "1.1.0",
+      "nameZh": "mos_深度图",
+      "nameEn": "mos_depthmap",
+      "repo": "vfx/mos_深度图",
+      "customUi": false,
+      "aiDepth": true,
+      "noteZh": "AI 单目深度图生成（Depth Anything V2 Small/Base）",
+      "noteEn": "AI monocular depth map (Depth Anything V2 Small/Base)",
+      "github": "https://github.com/mossls-studio/mos-depthmap"
+    },
+    {
+      "id": "optics",
+      "effectId": "mos.optics",
+      "group": "deform",
+      "type": "helper",
+      "bin": "effectcraft-helper-mos-optics",
+      "version": "1.0.0",
+      "nameZh": "mos_光学补偿",
+      "nameEn": "mos_optics",
+      "repo": "形变/mos_光学补偿",
+      "customUi": false,
+      "aiDepth": false,
+      "noteZh": "基于视场角的径向镜头畸变与反向拉伸",
+      "noteEn": "FOV-based radial lens distortion & compensation",
+      "github": "https://github.com/mossls-studio/mos-optics"
     }
   ]
 }

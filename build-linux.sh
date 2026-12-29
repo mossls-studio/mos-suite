@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (C) 2026 MOSSLS
 #
-# build-linux.sh — stages all 39 effects (34 Linux Rust helpers + 5 WASM x 4 language variants),
+# build-linux.sh — stages all 43 effects (38 Linux Rust helpers + 5 WASM x 4 language variants),
 # companion scripts, AI depth worker, M3 PyQt6 GUI wizard, CLI scripts, and bilingual docs,
 # then produces release archives under suite/release/.
 set -euo pipefail
@@ -116,7 +116,7 @@ chmod +x "$BUNDLE/installer_gui.py" "$BUNDLE/install.sh" "$BUNDLE/uninstall.sh" 
 cat > "$BUNDLE/README_请先阅读.md" <<EOF
 # MOS Suite v${VERSION} for EffectCraft (Linux x86_64)
 
-包含 **39 款开源效果**（34 个 Rust 外部助手 + 5 个 WASM 插件），共 **8 个分组**（已移除 \`MOS 效果\` 与 \`MOS 液态\`，旧 \`mos_镜头光晕\` 已并入 \`mos_光工厂\` v1.1.0）。
+包含 **43 款开源效果**（38 个 Rust 外部助手 + 5 个 WASM 插件），共 **8 个分组**（已移除 \`MOS 效果\` 与 \`MOS 液态\`，旧 \`mos_镜头光晕\` 已并入 \`mos_光工厂\` v1.1.0）。
 
 ## 安装方式（任选其一）
 
@@ -153,7 +153,7 @@ rm -f "$TAR_FULL" "$TAR_MAN"
 tar -C "$STAGE" -czf "$TAR_FULL" "$BUNDLE_NAME"
 tar -C "$STAGE" -czf "$TAR_MAN" "$MANUAL_NAME"
 
-# Also emit SHA256SUMS for v2.0.0 Linux archives
+# Also emit SHA256SUMS for v${VERSION} Linux archives
 (cd "$RELEASE" && sha256sum "${BUNDLE_NAME}.tar.gz" "${MANUAL_NAME}.tar.gz" > "SHA256SUMS-${VERSION}-linux.txt")
 
 ls -lh "$TAR_FULL" "$TAR_MAN" "$RELEASE/SHA256SUMS-${VERSION}-linux.txt"

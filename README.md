@@ -1,6 +1,10 @@
-# MOS 套件 / MOS Suite v2.0.0
+# MOS 套件 / MOS Suite v2.1.0
 
-EffectCraft 的 **39 款开源效果**（34 个 Rust 外部助手 + 5 个 WASM 插件），统一整理为 **8 大分组**。每款效果均有独立仓库（Apache-2.0），套件安装器、清单与双语说明汇总于本仓库 [mos-suite](https://github.com/mossls-studio/mos-suite)。
+EffectCraft 的 **43 款开源效果**（38 个 Rust 外部助手 + 5 个 WASM 插件），统一整理为 **8 大分组**。每款效果均有独立仓库（Apache-2.0），套件安装器、清单与双语说明汇总于本仓库 [mos-suite](https://github.com/mossls-studio/mos-suite)。
+
+> **v2.1.0 新增**
+> - 收录 4 款新开源独立插件：`mos_AI法线`（`mos-ainormal`）、`mos_抠像`（`mos-cutout` v1.7.0）、`mos_深度图`（`mos-depthmap` v1.1.0）、`mos_光学补偿`（`mos-optics`）
+> - 同步更新 Linux 安装包（含 `mos_particular` / `mos_光工厂` / `mos_looks` M3 编辑器 UI 及各插件参数分组/WASM 重编）
 
 > **v2.0.0 重大变化**
 > - 移除 `MOS 效果` 与 `MOS 液态` 两个分组：`mos_扫光` 并入 `MOS 光效`，`mos_消散` 并入 `MOS 3D`，`mos_雨滴` / `mos_透镜` / `mos_涟漪` 统一并入 `MOS 形变`
@@ -8,7 +12,7 @@ EffectCraft 的 **39 款开源效果**（34 个 Rust 外部助手 + 5 个 WASM �
 > - `mos_particular`（曲线 / 渐变色带）、`mos_looks` 与 `mos_调色台`（三路色轮 + 色板）支持画布交互 UI 与独立弹出窗口（需配合 **EffectCraft-m**；官方 0.27.0 回退为普通控件）
 > - `mos_光影重构`（v1.1.0）与 `mos_z模糊` 接入 **Depth Anything V2 Small**（Apache-2.0），安装器支持在线下载（Hugging Face → hf-mirror 自动回退并校验 SHA-256），也可手动下载
 
-## 全部 39 款效果与独立仓库汇总（8 大分组）
+## 全部 43 款效果与独立仓库汇总（8 大分组）
 
 | 分组 Group | 效果名 Name | ID | 类型 Type | 版本 | 特性 / 说明 | 独立仓库 Repository |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -29,6 +33,7 @@ EffectCraft 的 **39 款开源效果**（34 个 Rust 外部助手 + 5 个 WASM �
 | MOS 形变 / MOS Deform | `mos_线性擦除` / `mos_linearwipe` | `mos.linearwipe` | 外部助手 / Helper | 1.0.0 | 带羽化线性擦除 | [mos-linearwipe](https://github.com/mossls-studio/mos-linearwipe) |
 | MOS 形变 / MOS Deform | `mos_圆形擦除` / `mos_wipecircle` | `mos.wipecircle` | 外部助手 / Helper | 1.0.0 | 带羽化圆形擦除 | [mos-wipecircle](https://github.com/mossls-studio/mos-wipecircle) |
 | MOS 形变 / MOS Deform | `mos_色散扭曲` / `mos_warpchroma` | `mos.warpchroma` | 外部助手 / Helper | 1.0.0 | 径向/方向色散扭曲 | [mos-warpchroma](https://github.com/mossls-studio/mos-warpchroma) |
+| MOS 形变 / MOS Deform | `mos_光学补偿` / `mos_optics` | `mos.optics` | 外部助手 / Helper | 1.0.0 | 基于视场角的径向镜头畸变与反向拉伸 | [mos-optics](https://github.com/mossls-studio/mos-optics) |
 | MOS 模糊 / MOS Blur | `mos_模糊` / `mos_blur` | `mos.blur` | WASM | 0.1.0 | 蒙版边缘真实羽化模糊 | [mos-blur](https://github.com/mossls-studio/mos-blur) |
 | MOS 模糊 / MOS Blur | `mos_散景` / `mos_bokeh` | `mos.bokeh` | 外部助手 / Helper | 1.0.0 | 光圈形状散景模糊 | [mos-bokeh](https://github.com/mossls-studio/mos-bokeh) |
 | MOS 模糊 / MOS Blur | `mos_方向模糊` / `mos_dirblur` | `mos.dirblur` | 外部助手 / Helper | 1.0.0 | 线性方向运动模糊 | [mos-dirblur](https://github.com/mossls-studio/mos-dirblur) |
@@ -40,6 +45,9 @@ EffectCraft 的 **39 款开源效果**（34 个 Rust 外部助手 + 5 个 WASM �
 | MOS 视效 / MOS VFX | `mos_多层阴影` / `mos_shadowstudio` | `mos.shadowstudio` | 外部助手 / Helper | 1.0.0 | 多层柔和衰减阴影 | [mos-shadowstudio](https://github.com/mossls-studio/mos-shadowstudio) |
 | MOS 视效 / MOS VFX | `mos_法线贴图` / `mos_normalmap` | `mos.normalmap` | 外部助手 / Helper | 1.0.0 | 高度/深度转切线法线图 | [mos-normalmap](https://github.com/mossls-studio/mos-normalmap) |
 | MOS 视效 / MOS VFX | `mos_光影重构` / `mos_relight` | `mos.relight` | 外部助手 / Helper | 1.1.0 | AI 自动深度重打光 | [mos-relight](https://github.com/mossls-studio/mos-relight) |
+| MOS 视效 / MOS VFX | `mos_AI法线` / `mos_ainormal` | `mos.ainormal` | 外部助手 / Helper | 1.0.0 | AI 表面法线估计（Metric3D / Depth Anything V2） | [mos-ainormal](https://github.com/mossls-studio/mos-ainormal) |
+| MOS 视效 / MOS VFX | `mos_抠像` / `mos_cutout` | `mos.cutout` | 外部助手 / Helper | 1.7.0 | 双模式 AI 抠像（绿幕/纯色 + 视频抠像） | [mos-cutout](https://github.com/mossls-studio/mos-cutout) |
+| MOS 视效 / MOS VFX | `mos_深度图` / `mos_depthmap` | `mos.depthmap` | 外部助手 / Helper | 1.1.0 | AI 单目深度图生成（Depth Anything V2 Small/Base） | [mos-depthmap](https://github.com/mossls-studio/mos-depthmap) |
 | MOS 调色 / MOS Color | `mos_调色台` / `mos_colorista` | `mos.colorista` | 外部助手 / Helper | 1.0.0 | 三路色轮与色板调色（UI） | [mos-colorista](https://github.com/mossls-studio/mos-colorista) |
 | MOS 调色 / MOS Color | `mos_looks` / `mos_looks` | `mos.looks` | 外部助手 / Helper | 1.0.0 | 电影感调色栈 + 随附脚本面板 | [mos-looks](https://github.com/mossls-studio/mos-looks) |
 | MOS 调色 / MOS Color | `mos_色彩鲜艳` / `mos_vibrance` | `mos.vibrance` | 外部助手 / Helper | 1.0.0 | 肤色保护自然饱和度 | [mos-vibrance](https://github.com/mossls-studio/mos-vibrance) |
@@ -59,18 +67,18 @@ EffectCraft 的 **39 款开源效果**（34 个 Rust 外部助手 + 5 个 WASM �
 | MOS 3D | 3 |
 | MOS 修复 / MOS Repair | 2 |
 | MOS 光效 / MOS Light | 4 |
-| MOS 形变 / MOS Deform | 8 |
+| MOS 形变 / MOS Deform | 9 |
 | MOS 模糊 / MOS Blur | 5 |
-| MOS 视效 / MOS VFX | 6 |
+| MOS 视效 / MOS VFX | 9 |
 | MOS 调色 / MOS Color | 3 |
 | MOS 风格化 / MOS Stylize | 8 |
-| **合计** | **39（34 外部助手 + 5 WASM）** |
+| **合计** | **43（38 外部助手 + 5 WASM）** |
 
 > 注：原 `mos_镜头光晕`（`mos.opticalflares`）已合并入 [mos-lightfactory](https://github.com/mossls-studio/mos-lightfactory) v1.1.0，不再单独发版或建仓。
 
 ## 安装器界面预览（Linux M3 Expressive 向导）
 
-| 1. 欢迎 Welcome | 2. 选择效果（39 款可筛选） |
+| 1. 欢迎 Welcome | 2. 选择效果（43 款可筛选） |
 | --- | --- |
 | ![Welcome](docs/screenshots/linux-setup-welcome.png) | ![Effects](docs/screenshots/linux-setup-effects.png) |
 | **3. 安装位置与在线模型下载** | **4. 安装进度（花瓣加载器）** |
@@ -79,10 +87,10 @@ EffectCraft 的 **39 款开源效果**（34 个 Rust 外部助手 + 5 个 WASM �
 ## 安装与文档
 
 - 完整中英安装指南：[docs/zh/安装说明.md](docs/zh/安装说明.md) ｜ [docs/en/Install-Guide.md](docs/en/Install-Guide.md)
-- 下载最新包：[GitHub Releases · v2.0.0](https://github.com/mossls-studio/mos-suite/releases/tag/v2.0.0)
-  - `MOS-Suite-2.0.0-linux-x86_64.tar.gz`（Linux 完整版：PyQt6 M3 向导 + CLI + 手动版）
-  - `MOS-Suite-Manual-2.0.0-linux-x86_64.tar.gz`（Linux 纯手动版）
-  - `SHA256SUMS-2.0.0-linux.txt`
+- 下载最新包：[GitHub Releases · v2.1.0](https://github.com/mossls-studio/mos-suite/releases/tag/v2.1.0)
+  - `MOS-Suite-2.1.0-linux-x86_64.tar.gz`（Linux 完整版：PyQt6 M3 向导 + CLI + 手动版）
+  - `MOS-Suite-Manual-2.1.0-linux-x86_64.tar.gz`（Linux 纯手动版）
+  - `SHA256SUMS-2.1.0-linux.txt`
 
 ```bash
 # Linux 图形化向导（无桌面环境自动回退 CLI）
@@ -106,9 +114,9 @@ EffectCraft 的 **39 款开源效果**（34 个 Rust 外部助手 + 5 个 WASM �
 
 ## 目录结构
 
-- `manifest.json`：39 款效果、8 个分组、仓库链接、停用旧文件与深度模型元数据的单一数据源
+- `manifest.json`：43 款效果、8 个分组、仓库链接、停用旧文件与深度模型元数据的单一数据源
 - `build-linux.sh` + `linux/`：Linux 发布打包、PyQt6 M3 向导与 CLI 安装/卸载/模型下载脚本
-- `build.ps1` + `installer/`：Windows M3 Expressive C# / .NET Framework 4 安装器源码与构建脚本（已同步至 v2.0.0，待 Windows 环境构建 34 个 `.exe` 助手与 `MOS-Suite-Setup-2.0.0.exe`）
+- `build.ps1` + `installer/`：Windows M3 Expressive C# / .NET Framework 4 安装器源码与构建脚本（待 Windows 环境构建 38 个 `.exe` 助手与 `MOS-Suite-Setup-2.1.0.exe`）
 - `docs/{zh,en}/`：双语安装说明与截图
 
 ## 许可
@@ -117,10 +125,10 @@ Apache-2.0（见 [LICENSE](LICENSE)）。
 
 ---
 
-# MOS Suite v2.0.0 (English)
+# MOS Suite v2.1.0 (English)
 
-39 open-source EffectCraft effects (34 Rust external helpers + 5 WASM plug-ins) organized across 8 groups. Every effect lives in its own repository under **Apache-2.0** (linked in the table above), while installers, metadata, and bilingual guides live in [mos-suite](https://github.com/mossls-studio/mos-suite).
+43 open-source EffectCraft effects (38 Rust external helpers + 5 WASM plug-ins) organized across 8 groups. Every effect lives in its own repository under **Apache-2.0** (linked in the table above), while installers, metadata, and bilingual guides live in [mos-suite](https://github.com/mossls-studio/mos-suite).
 
-- **Linux release** (`MOS-Suite-2.0.0-linux-x86_64.tar.gz` & `MOS-Suite-Manual-2.0.0-linux-x86_64.tar.gz`): ships a Material Design 3 Expressive PyQt6 wizard (`./MOS-Suite-Setup.sh`), CLI scripts (`./install.sh`, `./uninstall.sh`, `./download-depth-model.sh`), and a ready-to-copy `manual/` edition.
-- **Windows installer sources**: synced to v2.0.0 (scrollable 39-effect grid, retired `mos_opticalflares` cleanup, optional online Depth Anything V2 Small download with HF → hf-mirror fallback and SHA-256 verification). Build on Windows once all 34 `.exe` helpers are compiled: `powershell -ExecutionPolicy Bypass -File suite\build.ps1`.
+- **Linux release** (`MOS-Suite-2.1.0-linux-x86_64.tar.gz` & `MOS-Suite-Manual-2.1.0-linux-x86_64.tar.gz`): ships a Material Design 3 Expressive PyQt6 wizard (`./MOS-Suite-Setup.sh`), CLI scripts (`./install.sh`, `./uninstall.sh`, `./download-depth-model.sh`), and a ready-to-copy `manual/` edition.
+- **Windows installer sources**: synced to `manifest.json` v2.1.0 (43 effects, retired `mos_opticalflares` cleanup, optional online Depth Anything V2 Small download with HF → hf-mirror fallback and SHA-256 verification). Build on Windows once all 38 `.exe` helpers are compiled: `powershell -ExecutionPolicy Bypass -File suite\build.ps1`.
 - **Interactive UI note**: Curve/ramp and 3-way color wheel panels in `mos_particular`, `mos_looks`, and `mos_colorista` require **EffectCraft-m** (official 0.27.0 falls back to standard controls).
