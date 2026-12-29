@@ -1392,8 +1392,8 @@ class InstallerWindow(QtWidgets.QMainWindow):
             dlg = QtWidgets.QMessageBox(self)
             dlg.setWindowTitle(self._t("卸载 MOS 套件？", "Uninstall MOS Suite?"))
             dlg.setText(self._t(
-                "将移除全部 39 个效果、随附脚本、深度 worker 与语言配置；94.5 MB 的 depth_anything_v2_small.onnx 模型文件会保留在 models/ 中。",
-                "Removes all 39 effects, scripts, depth worker and config. The 94.5 MB depth_anything_v2_small.onnx model is kept.",
+                f"将移除全部 {len(self.manifest['effects'])} 个效果、随附脚本、AI 模型 worker 与语言配置；models/ 中已下载的模型文件会保留。",
+                f"Removes all {len(self.manifest['effects'])} effects, scripts, AI model workers and config. Downloaded models in models/ are kept.",
             ))
             dlg.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No)
             if dlg.exec() == QtWidgets.QMessageBox.StandardButton.Yes:
@@ -1570,7 +1570,8 @@ class InstallerWindow(QtWidgets.QMainWindow):
         chips_row = QtWidgets.QHBoxLayout()
         chips_row.setSpacing(6)
         self.chip_pills: Dict[str, M3ChoicePill] = {}
-        filters = [("all", self._t("全部 (39)", "All (39)"))]
+        total_eff = len(self.manifest["effects"])
+        filters = [("all", self._t(f"全部 ({total_eff})", f"All ({total_eff})"))]
         for g in self.manifest["groups"]:
             filters.append((g["id"], (g["nameZh"] if self.ui_lang == "zh" else g["nameEn"]).replace("MOS ", "")))
         for gid, glbl in filters:
@@ -1800,7 +1801,7 @@ class InstallerWindow(QtWidgets.QMainWindow):
             models_dir = self.target_dir / "models"
             for m_info in self.manifest.get("models", [])[1:]:
                 fn = m_info["filename"]
-                nm = m_info["nameZh"] if self.lang == "zh" else m_info["nameEn"]
+                nm = m_info["nameZh"] if self.ui_lang == "zh" else m_info["nameEn"]
                 ok = (models_dir / fn).is_file()
                 tag = self._t("已就绪", "ready") if ok else self._t("未安装（可手动放入 models/）", "not installed (optional, place in models/)")
                 lines.append(f"• {nm}: {tag}")
